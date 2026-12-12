@@ -110,11 +110,18 @@ public record ScaffoldConfig(
   }
 
   private static FilterConfig parseFilterConfig(Map<String, Object> map) {
-    if (map.isEmpty()) return FilterConfig.defaults();
+    var defaults = FilterConfig.defaults();
     return new FilterConfig(
-        getList(map, "include-patterns"),
-        getList(map, "exclude-patterns"),
-        getList(map, "exclude-methods"));
+        map.containsKey("include-patterns")
+            ? getList(map, "include-patterns")
+            : defaults.includePatterns(),
+        map.containsKey("exclude-patterns")
+            ? getList(map, "exclude-patterns")
+            : defaults.excludePatterns(),
+        map.containsKey("exclude-methods")
+            ? getList(map, "exclude-methods")
+            : defaults.excludeMethods(),
+        getList(map, "allow-methods"));
   }
 
   private static DescriptionConfig parseDescriptionConfig(Map<String, Object> map) {

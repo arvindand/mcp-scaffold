@@ -53,6 +53,9 @@ arguments such as `@Transactional(readOnly = true)` are not analyzed, and transa
 would not prove purity either. Review implementations and tool exposure yourself. Set
 `read-only.detect-automatically: false` to disable inference in both generation and suggestions.
 
+Methods without an inferred hint need an explicit `filter.allow-methods` entry.
+The generator skips components that have no eligible methods.
+
 ### 3. Description Enhancement
 
 The `DescriptionEnhancer` generates rich descriptions by:
@@ -69,8 +72,8 @@ The `DescriptionEnhancer` generates rich descriptions by:
 The `McpToolClassGenerator` uses JavaPoet to:
 
 - Generate `@Component` wrapper classes
-- Add `@Tool` annotations with descriptions
-- Add `@ToolParam` annotations for parameters
+- Add `@McpTool` annotations with descriptions
+- Add `@McpToolParam` annotations for parameters
 - Delegate method calls to wrapped components
 - Handle Optional return types
 

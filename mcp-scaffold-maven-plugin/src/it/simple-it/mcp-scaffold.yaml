@@ -3,3 +3,8 @@ mcp:
     scan:
       packages:
         - com.example
+    filter:
+      allow-methods: ["com.example.SimpleService#sayHello"]
+    annotations:
+      tool-annotation: org.springaicommunity.mcp.annotation.McpTool
+      param-annotation: org.springaicommunity.mcp.annotation.McpToolParam

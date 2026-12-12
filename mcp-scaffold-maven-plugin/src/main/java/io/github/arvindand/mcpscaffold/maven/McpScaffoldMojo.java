@@ -17,8 +17,17 @@ package io.github.arvindand.mcpscaffold.maven;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
@@ -66,6 +75,8 @@ import io.github.arvindand.mcpscaffold.model.MethodInfo;
     requiresDependencyResolution = ResolutionScope.COMPILE,
     threadSafe = true)
 public class McpScaffoldMojo extends AbstractMojo {
+
+  private static final String MANIFEST_NAME = ".mcp-scaffold-manifest";
 
   /** The Maven project. */
   @Parameter(defaultValue = "${project}", readonly = true, required = true)
@@ -115,6 +126,7 @@ public class McpScaffoldMojo extends AbstractMojo {
     McpToolClassGenerator generator = new McpToolClassGenerator(config);
 
     int totalGenerated = 0;
+    Map<String, String> written = new TreeMap<>();
 
     for (String pkg : config.scan().packages()) {
       getLog().info("Analyzing package: " + pkg);
@@ -122,7 +134,7 @@ public class McpScaffoldMojo extends AbstractMojo {
       List<ComponentInfo> components = analyzer.analyzePackage(pkg, config.filter());
 
       for (ComponentInfo component : components) {
-        if (processComponent(component, readOnlyDetector, generator, config)) {
+        if (processComponent(component, readOnlyDetector, generator, config, written)) {
           totalGenerated++;
         }
       }
@@ -140,6 +152,69 @@ public class McpScaffoldMojo extends AbstractMojo {
       // Add generated sources to compile path
       project.addCompileSourceRoot(outputDirectory.getAbsolutePath());
       getLog().info("Generated " + totalGenerated + " MCP tool class(es) in " + outputDirectory);
+    }
+    removeStaleFiles(written);
+  }
+
+  /**
+   * Deletes files recorded in the previous run's manifest that were not regenerated now. A file is
+   * removed only if it is a regular, non-symlink .java file inside the output directory whose
+   * content still matches the hash recorded when the plugin wrote it (i.e. not user-edited).
+   */
+  private void removeStaleFiles(Map<String, String> written) throws MojoExecutionException {
+    Path root = outputDirectory.toPath().toAbsolutePath().normalize();
+    Path manifest = root.resolve(MANIFEST_NAME);
+    try {
+      if (Files.isSymbolicLink(manifest) || Files.isSymbolicLink(root)) {
+        throw new IOException("Refusing symbolic link in generated output");
+      }
+      if (Files.isRegularFile(manifest, LinkOption.NOFOLLOW_LINKS)) {
+        for (String line : Files.readAllLines(manifest, StandardCharsets.UTF_8)) {
+          int tab = line.indexOf('\t');
+          if (tab <= 0) {
+            continue;
+          }
+          String relative = line.substring(0, tab);
+          String hash = line.substring(tab + 1);
+          if (written.containsKey(relative) || !relative.endsWith(".java")) {
+            continue;
+          }
+          Path candidate = root.resolve(relative).normalize();
+          if (!candidate.startsWith(root)
+              || !root.relativize(candidate)
+                  .toString()
+                  .replace(File.separatorChar, '/')
+                  .equals(relative)
+              || candidate.equals(root)
+              || !Files.isRegularFile(candidate, LinkOption.NOFOLLOW_LINKS)) {
+            continue;
+          }
+          if (!candidate.toRealPath().equals(root.toRealPath().resolve(relative))) {
+            continue;
+          }
+          if (!hash.equals(hash(candidate))) {
+            getLog().warn("Keeping obsolete file modified by user: " + candidate);
+            continue;
+          }
+          Files.delete(candidate);
+          getLog().info("Removed obsolete generated file: " + candidate);
+        }
+      }
+      Files.createDirectories(root);
+      List<String> lines = new ArrayList<>();
+      written.forEach((path, hash) -> lines.add(path + "\t" + hash));
+      Files.write(manifest, lines, StandardCharsets.UTF_8);
+    } catch (IOException e) {
+      throw new MojoExecutionException("Failed to clean up obsolete generated files", e);
+    }
+  }
+
+  private static String hash(Path file) throws IOException {
+    try {
+      byte[] digest = MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(file));
+      return HexFormat.of().formatHex(digest);
+    } catch (NoSuchAlgorithmException e) {
+      throw new IllegalStateException(e);
     }
   }
 
@@ -169,7 +244,8 @@ public class McpScaffoldMojo extends AbstractMojo {
       ComponentInfo component,
       ReadOnlyDetector readOnlyDetector,
       McpToolClassGenerator generator,
-      ScaffoldConfig config)
+      ScaffoldConfig config,
+      Map<String, String> written)
       throws MojoExecutionException {
     if (component.methods().isEmpty()) {
       getLog().debug("Skipping " + component.className() + " (no methods)");
@@ -177,15 +253,31 @@ public class McpScaffoldMojo extends AbstractMojo {
     }
 
     // Apply read-only detection
-    ComponentInfo enhancedComponent = applyReadOnlyDetection(component, readOnlyDetector);
+    ComponentInfo enhancedComponent = applyReadOnlyDetection(component, readOnlyDetector, config);
+    if (enhancedComponent.methods().isEmpty()) return false;
 
     try {
       JavaFile javaFile = generator.generate(enhancedComponent);
-      javaFile.writeTo(outputDirectory.toPath());
+      Path root = outputDirectory.toPath().toAbsolutePath().normalize();
+      Path file =
+          root.resolve(javaFile.packageName.replace('.', '/'))
+              .resolve(javaFile.typeSpec.name + ".java")
+              .normalize();
+      if (!file.startsWith(root)) throw new IOException("Unexpected output path: " + file);
+      for (Path path = file; path != null && path.startsWith(root); path = path.getParent()) {
+        if (Files.isSymbolicLink(path)) throw new IOException("Refusing symbolic link: " + path);
+      }
+      javaFile.writeTo(root);
+      written.put(root.relativize(file).toString().replace('\\', '/'), hash(file));
 
       String targetClassName = config.output().targetClassName(component.className());
       getLog()
-          .info("Generated: " + targetClassName + " (" + component.methods().size() + " methods)");
+          .info(
+              "Generated: "
+                  + targetClassName
+                  + " ("
+                  + enhancedComponent.methods().size()
+                  + " methods)");
       return true;
     } catch (IOException e) {
       throw new MojoExecutionException(
@@ -193,10 +285,23 @@ public class McpScaffoldMojo extends AbstractMojo {
     }
   }
 
-  private ComponentInfo applyReadOnlyDetection(ComponentInfo component, ReadOnlyDetector detector) {
+  private ComponentInfo applyReadOnlyDetection(
+      ComponentInfo component, ReadOnlyDetector detector, ScaffoldConfig config) {
     List<MethodInfo> enhancedMethods =
         component.methods().stream()
             .map(method -> detector.withReadOnlyDetection(method, component))
+            .filter(
+                method ->
+                    method.readOnly()
+                        || config
+                            .filter()
+                            .allowMethods()
+                            .contains(
+                                component.packageName()
+                                    + "."
+                                    + component.className()
+                                    + "#"
+                                    + method.name()))
             .toList();
 
     return new ComponentInfo(

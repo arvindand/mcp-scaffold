@@ -24,12 +24,22 @@ import java.util.regex.Pattern;
  * @param includePatterns glob patterns for classes to include (e.g., "*Repository")
  * @param excludePatterns glob patterns for classes to exclude (e.g., "*Internal*")
  * @param excludeMethods method names to exclude from generation
+ * @param allowMethods explicit fully qualified Class#method opt-ins for non-query methods
  * @author Arvind Menon
  */
 public record FilterConfig(
-    List<String> includePatterns, List<String> excludePatterns, List<String> excludeMethods) {
+    List<String> includePatterns,
+    List<String> excludePatterns,
+    List<String> excludeMethods,
+    List<String> allowMethods) {
+
+  public FilterConfig(
+      List<String> includePatterns, List<String> excludePatterns, List<String> excludeMethods) {
+    this(includePatterns, excludePatterns, excludeMethods, List.of());
+  }
 
   public FilterConfig {
+    allowMethods = List.copyOf(allowMethods);
     includePatterns = List.copyOf(includePatterns);
     excludePatterns = List.copyOf(excludePatterns);
     excludeMethods = List.copyOf(excludeMethods);

@@ -54,13 +54,13 @@
         <maven-plugin-plugin.version>3.16.0</maven-plugin-plugin.version>
 
         <!-- Spring AI (compile-only reference) -->
-        <spring-ai.version>1.1.8</spring-ai.version>
+        <spring-ai.version>2.1.0</spring-ai.version>
 
         <!-- Spring AI Community MCP Annotations -->
         <mcp-annotations.version>0.9.0</mcp-annotations.version>
 
-        <!-- Spring Framework (aligned with Spring Boot 3.5.16) -->
-        <spring-framework.version>6.2.19</spring-framework.version>
+        <!-- Spring Framework (aligned with Spring Boot 4.2.0) -->
+        <spring-framework.version>7.1.0</spring-framework.version>
 
         <!-- Logging -->
         <slf4j.version>2.0.20</slf4j.version>

@@ -37,10 +37,10 @@ mcp:
       detect-automatically: true
 
     # Annotation configuration - customize if using different annotation library
-    # These are the defaults (Spring AI Community MCP annotations):
+    # These are the defaults (Spring AI 2 MCP annotations):
     # annotations:
-    #   tool-annotation: org.springaicommunity.mcp.annotation.McpTool
-    #   param-annotation: org.springaicommunity.mcp.annotation.McpToolParam
+    #   tool-annotation: org.springframework.ai.mcp.annotation.McpTool
+    #   param-annotation: org.springframework.ai.mcp.annotation.McpToolParam
     #   tool-name-attribute: name
     #   tool-description-attribute: description
     #   param-description-attribute: description

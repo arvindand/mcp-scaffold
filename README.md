@@ -40,17 +40,13 @@ MCP Scaffold is designed for:
 
 ## Quick Start
 
+With the published 0.1.5 plugin, follow the [Spring AI 2.x configuration](docs/configuration.md#annotations).
+The safer method defaults below apply to this development branch.
+
 ### 1. Add the plugin and dependencies
 
 ```xml
 <dependencies>
-    <!-- MCP Annotations (required for generated code) -->
-    <dependency>
-        <groupId>org.springaicommunity</groupId>
-        <artifactId>mcp-annotations</artifactId>
-        <version>0.9.0</version>
-    </dependency>
-    
     <!-- Spring AI MCP Server -->
     <dependency>
         <groupId>org.springframework.ai</groupId>
@@ -142,10 +138,9 @@ implementation before exposing it to an AI client.
 
 ## Spring AI 2.x
 
-The existing annotation configuration also supports Spring AI 2.x's new packages.
-See the [tested configuration](docs/configuration.md#annotations). Verification
-builds a generated Boot 4 / Spring AI 2 server and calls its tool over MCP STDIO;
-legacy annotation defaults remain available.
+This development branch defaults to Spring AI 2.1 and Boot 4.2. The published 0.1.5
+plugin still uses the community annotations and its previous method-selection rules.
+See [annotation configuration](docs/configuration.md#annotations) for both setups.
 
 ## Configuration
 
@@ -192,9 +187,9 @@ Then connect Claude Desktop or any MCP client to `http://localhost:8080/mcp`.
 |-----------|---------|-------|
 | Java | 21+ | Required |
 | Maven | 3.9.16+ | Gradle not yet supported |
-| Spring Boot | 3.x | Tested with 3.2+ |
-| Spring AI | 1.1.x | Tested with 1.1.8; uses MCP server starter |
-| mcp-annotations | 0.9.0 | From spring-ai-community |
+| Spring Boot | 4.2.0 | PetClinic and STDIO test |
+| Spring AI | 2.1.0 | Built-in MCP annotations |
+| Legacy mcp-annotations | 0.9.0 | Explicit override, compile test only |
 
 ## Current Limitations
 
@@ -216,14 +211,11 @@ cd mcp-scaffold
 **Important:** Generated MCP tools provide direct access to your data layer.
 
 - **No built-in authentication** — Tools bypass Spring Security by default
-- **Full read/write access** — AI assistants can call any exposed repository method
-- **Use `exclude-methods`** — Filter dangerous operations like `deleteAll`, `save`, `flush`
-
-For production use:
-
-- Only expose read-only repositories to AI
-- Use the `filter.exclude-methods` config to block write operations
-- Consider wrapping the MCP server with authentication middleware
+- By default the plugin generates tools only for recognized repository queries.
+- To expose a service or other method, add its fully qualified name to
+  [`filter.allow-methods`](docs/configuration.md#filter). Review every overload first.
+- Review generated methods and enforce authentication and authorization in the application.
+- Run a clean build when upgrading or removing tools to clear already compiled classes.
 
 ## License
 
