@@ -45,12 +45,13 @@ class ReadOnlyConfigurationTest {
     Path serviceOutput = output.resolve("com/example/mcp/CartServiceMcpTools.java");
     String enabledSource = Files.readString(repositoryOutput);
     assertThat(enabledSource).contains("[Read-only]");
-    assertThat(Files.readString(serviceOutput)).doesNotContain("[Read-only]");
+    assertThat(serviceOutput).doesNotExist();
+    assertThat(enabledSource).doesNotContain("getOrCreateCart");
 
     writeConfig(false);
     assertThat(ScaffoldConfig.fromYaml(configFile).readOnly().detectAutomatically()).isFalse();
     mojo.execute();
-    assertThat(Files.readString(repositoryOutput)).doesNotContain("[Read-only]");
+    assertThat(repositoryOutput).doesNotExist();
   }
 
   @Test

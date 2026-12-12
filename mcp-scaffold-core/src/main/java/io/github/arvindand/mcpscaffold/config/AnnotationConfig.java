@@ -23,9 +23,9 @@ package io.github.arvindand.mcpscaffold.config;
  * libraries.
  *
  * @param toolAnnotation fully qualified class name of the tool annotation (e.g.,
- *     "org.springaicommunity.mcp.annotation.McpTool")
+ *     "org.springframework.ai.mcp.annotation.McpTool")
  * @param paramAnnotation fully qualified class name of the parameter annotation (e.g.,
- *     "org.springaicommunity.mcp.annotation.McpToolParam")
+ *     "org.springframework.ai.mcp.annotation.McpToolParam")
  * @param toolNameAttribute attribute name for the tool name (e.g., "name")
  * @param toolDescriptionAttribute attribute name for the tool description (e.g., "description")
  * @param paramDescriptionAttribute attribute name for the parameter description (e.g.,
@@ -44,8 +44,8 @@ public record AnnotationConfig(
   /** Default annotation configuration using Spring AI Community MCP annotations. */
   public static AnnotationConfig defaults() {
     return new AnnotationConfig(
-        "org.springaicommunity.mcp.annotation.McpTool",
-        "org.springaicommunity.mcp.annotation.McpToolParam",
+        "org.springframework.ai.mcp.annotation.McpTool",
+        "org.springframework.ai.mcp.annotation.McpToolParam",
         "name",
         "description",
         "description",

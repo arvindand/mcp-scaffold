@@ -7,7 +7,7 @@
     <parent>
         <groupId>io.github.arvindand</groupId>
         <artifactId>mcp-scaffold-examples</artifactId>
-        <version>0.1.5</version>
+        <version>0.2.0</version>
     </parent>
 
     <artifactId>petclinic-mcp-example</artifactId>
@@ -15,7 +15,7 @@
     <description>Example project demonstrating MCP Scaffold with a simple Petclinic domain</description>
 
     <properties>
-        <spring-boot.version>3.5.16</spring-boot.version>
+        <spring-boot.version>4.2.0</spring-boot.version>
     </properties>
 
     <dependencyManagement>
@@ -52,12 +52,6 @@
         <dependency>
             <groupId>org.springframework.ai</groupId>
             <artifactId>spring-ai-starter-mcp-server-webmvc</artifactId>
-        </dependency>
-
-        <!-- Spring AI Community MCP Annotations (for @McpTool, @McpToolParam) -->
-        <dependency>
-            <groupId>org.springaicommunity</groupId>
-            <artifactId>mcp-annotations</artifactId>
         </dependency>
 
         <!-- Spring Boot Web (required for WebMVC MCP server) -->

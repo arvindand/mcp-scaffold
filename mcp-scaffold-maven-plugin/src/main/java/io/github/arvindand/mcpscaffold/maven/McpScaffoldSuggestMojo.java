@@ -247,8 +247,8 @@ public class McpScaffoldSuggestMojo extends AbstractMojo {
       writer.println("      detect-automatically: " + detectAutomatically);
 
       writer.println("    annotations:");
-      writer.println("      tool-annotation: org.springaicommunity.mcp.annotation.McpTool");
-      writer.println("      param-annotation: org.springaicommunity.mcp.annotation.McpToolParam");
+      writer.println("      tool-annotation: org.springframework.ai.mcp.annotation.McpTool");
+      writer.println("      param-annotation: org.springframework.ai.mcp.annotation.McpToolParam");
     }
   }
 }
