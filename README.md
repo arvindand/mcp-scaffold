@@ -40,14 +40,14 @@ MCP Scaffold is designed for:
 
 ## Quick Start
 
-With the published 0.1.5 plugin, follow the [Spring AI 2.x configuration](docs/configuration.md#annotations).
-The safer method defaults below apply to this development branch.
+Upgrading from 0.1.x? Run a clean build and check your generated tool list.
+The [migration guide](docs/configuration.md#upgrading-from-01x) covers method selection and Spring AI 1.x.
 
 ### 1. Add the plugin and dependencies
 
 ```xml
 <dependencies>
-    <!-- Spring AI MCP Server -->
+    <!-- Spring AI MCP Server, with the Spring AI 2.1 BOM from the setup guide -->
     <dependency>
         <groupId>org.springframework.ai</groupId>
         <artifactId>spring-ai-starter-mcp-server-webmvc</artifactId>
@@ -59,7 +59,7 @@ The safer method defaults below apply to this development branch.
         <plugin>
             <groupId>io.github.arvindand</groupId>
             <artifactId>mcp-scaffold-maven-plugin</artifactId>
-            <version>0.1.5</version>
+            <version>0.2.0</version>
             <executions>
                 <execution>
                     <goals>
@@ -138,8 +138,8 @@ implementation before exposing it to an AI client.
 
 ## Spring AI 2.x
 
-This development branch defaults to Spring AI 2.1 and Boot 4.2. The published 0.1.5
-plugin still uses the community annotations and its previous method-selection rules.
+Version 0.2.0 uses Spring AI’s built-in MCP annotations by default. The integration test
+runs against Spring AI 2.1 and Spring Boot 4.2. You can still select the community annotations for Spring AI 1.x.
 See [annotation configuration](docs/configuration.md#annotations) for both setups.
 
 ## Configuration

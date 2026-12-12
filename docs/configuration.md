@@ -86,6 +86,14 @@ Controls which packages are scanned for components.
 |----------|------|---------|-------------|
 | `packages` | List | `[]` | List of package names to scan |
 
+### Upgrading from 0.1.x
+
+1. Save any edits to generated files. Run `mvn clean` before rebuilding. If you generate outside `target`, move the old generated files to a backup directory outside the source tree. Use a separate output directory for each execution. The output directory itself must not be a symlink.
+2. Check any partial `filter` configuration. Omitted fields now inherit their defaults, including the class patterns below. Specify an empty list if you need to clear a default list.
+3. Review the methods you want clients to call. The plugin includes recognized repository queries by default. Add other methods to `filter.allow-methods` and check for conflicting exclusions. For a strict allowlist, disable automatic detection.
+4. For Spring AI 1.x, set both [annotation names](#annotations) to the legacy package. For Spring AI 2.x, the defaults work.
+5. Run `mvn clean verify` and compare the generated wrappers and the server’s tool list with your intended selection. The build stops if it finds an obsolete compiled wrapper, an untracked generated source or a modified tracked source. Save your changes before cleaning.
+
 ### `filter`
 
 Controls which classes and methods are included in generation.
@@ -180,7 +188,7 @@ Configures the annotation classes used in generated code. This allows adaptation
 **Spring AI 2.x**
 
 Use the Spring AI 2.x MCP server starter with its built-in annotations. These are the
-defaults on the development branch. For plugin 0.1.5, set the annotation names explicitly.
+defaults in 0.2.0. For plugin 0.1.5, set the annotation names explicitly.
 
 ```yaml
 mcp:
@@ -216,7 +224,7 @@ The plugin also accepts parameters directly in `pom.xml`:
 <plugin>
     <groupId>io.github.arvindand</groupId>
     <artifactId>mcp-scaffold-maven-plugin</artifactId>
-    <version>0.1.5</version>
+    <version>0.2.0</version>
     <configuration>
         <configFile>${project.basedir}/custom-config.yaml</configFile>
         <outputDirectory>${project.build.directory}/generated-sources/mcp</outputDirectory>

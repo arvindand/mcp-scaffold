@@ -8,8 +8,7 @@ This guide walks you through setting up MCP Scaffold in your Spring Boot project
 - Maven 3.9.16+
 - An existing Spring Boot application with Spring Data JPA repositories
 
-For the published plugin, include the [Spring AI 2.x annotation settings](configuration.md#annotations).
-The method opt-in and cleanup changes on this branch require a local build.
+For an existing setup, start with the [0.1.x migration steps](configuration.md#upgrading-from-01x).
 
 ## Step 1: Add the Plugin
 
@@ -21,7 +20,7 @@ Add the MCP Scaffold Maven plugin to your project's `pom.xml`:
         <plugin>
             <groupId>io.github.arvindand</groupId>
             <artifactId>mcp-scaffold-maven-plugin</artifactId>
-            <version>0.1.5</version>
+            <version>0.2.0</version>
             <executions>
                 <execution>
                     <goals>
@@ -36,7 +35,7 @@ Add the MCP Scaffold Maven plugin to your project's `pom.xml`:
 
 ## Step 2: Add Runtime Dependencies
 
-Add Spring AI MCP server starter and the MCP annotations for the generated code:
+The Spring AI 2.1 starter includes the MCP annotations used by the generated code.
 
 ```xml
 <dependencyManagement>

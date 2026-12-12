@@ -16,11 +16,13 @@
 package io.github.arvindand.mcpscaffold.maven;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.project.MavenProject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -62,6 +64,7 @@ class StaleOutputCleanupTest {
               allow-methods: ["com.example.CartService#getOrCreateCart"]
         """);
     MavenProject project = new MavenProject();
+    project.getBuild().setOutputDirectory(tempDir.resolve("classes").toString());
     project.addCompileSourceRoot(sources.toString());
     mojo = new McpScaffoldMojo();
     setField("project", project);
@@ -93,9 +96,47 @@ class StaleOutputCleanupTest {
     Files.writeString(service, Files.readString(service) + "\n// my edit\n");
 
     Files.delete(sources.resolve("com/example/CartService.java"));
-    mojo.execute();
+    assertThatThrownBy(mojo::execute)
+        .isInstanceOf(MojoExecutionException.class)
+        .hasMessageContaining("Save your edits");
+    assertThat(Files.readString(service)).contains("// my edit");
+  }
 
-    assertThat(service).exists();
+  @Test
+  void refusesUntrackedWrappersDuringUpgrade() throws Exception {
+    mojo.execute();
+    Files.delete(output.resolve(".mcp-scaffold-manifest"));
+    Files.delete(sources.resolve("com/example/CartService.java"));
+    assertThatThrownBy(mojo::execute).hasMessageContaining("Untracked wrapper");
+    assertThat(output.resolve("com/example/mcp/CartServiceMcpTools.java")).exists();
+  }
+
+  @Test
+  void rejectsSharedExecutionOutputBeforeWriting() throws Exception {
+    mojo.execute();
+    setField("executionId", "another");
+    Files.delete(sources.resolve("com/example/CartService.java"));
+    assertThatThrownBy(mojo::execute).hasMessageContaining("separate output directory");
+    assertThat(output.resolve("com/example/mcp/CartServiceMcpTools.java")).exists();
+  }
+
+  @Test
+  void requiresCleanWhenStaleBytecodeWouldStillBePackaged() throws Exception {
+    mojo.execute();
+    Path compiled = tempDir.resolve("classes/com/example/mcp/CartServiceMcpTools.class");
+    Files.createDirectories(compiled.getParent());
+    Files.createFile(compiled);
+    Files.delete(sources.resolve("com/example/CartService.java"));
+    assertThatThrownBy(mojo::execute).hasMessageContaining("obsolete compiled wrapper");
+    assertThat(compiled).exists();
+  }
+
+  @Test
+  void rejectsLinkedOutputBeforeGeneration() throws Exception {
+    Path elsewhere = Files.createDirectory(tempDir.resolve("elsewhere"));
+    Files.createSymbolicLink(output, elsewhere);
+    assertThatThrownBy(mojo::execute).hasMessageContaining("unlinked output");
+    assertThat(elsewhere).isEmptyDirectory();
   }
 
   @Test
